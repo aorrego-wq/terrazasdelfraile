@@ -77,6 +77,23 @@ document.addEventListener('click',event=>{
   if(inPrimaryNav) track('navigation_click',{label:link.textContent.trim()||link.getAttribute('aria-label'),href:link.href});
 });
 
+
+/* Copia de cada lead a la planilla de Google (tablero mkt.*). Vacío = desactivado. */
+var LEADS_URL='';
+function leadCopy(o){
+  if(!LEADS_URL) return;
+  try{
+    o.pagina=location.pathname; o.referrer=(document.referrer||'').slice(0,300);
+    o.dispositivo=/Mobi|Android|iPhone/i.test(navigator.userAgent)?'movil':'escritorio';
+    var qs=new URLSearchParams(location.search);
+    ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){
+      var v=qs.get(k); try{ v=v||sessionStorage.getItem('lead_'+k); if(qs.get(k)) sessionStorage.setItem('lead_'+k,qs.get(k)); }catch(e){}
+      if(v && !o[k]) o[k]=v;
+    });
+    fetch(LEADS_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(function(){});
+  }catch(e){}
+}
+
 // Envío AJAX compartido por todos los formularios de contacto.
 // Evita la pantalla de CAPTCHA de FormSubmit y redirige a la página de gracias.
 document.querySelectorAll('form.contact-form').forEach(form=>{
@@ -97,6 +114,13 @@ document.querySelectorAll('form.contact-form').forEach(form=>{
     // El consentimiento de promociones es opcional: si no se marca, se informa "no".
     const formData=new FormData(form);
     formData.set('_cc','parcelasconrio@gmail.com');
+    // Origen de la visita (UTM) para saber qué campaña generó el contacto
+    (function(){var qs=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){var v=qs.get(k);try{if(v)sessionStorage.setItem('lead_'+k,v);v=v||sessionStorage.getItem('lead_'+k)}catch(e){}if(v)formData.set(k,v)})})();
+    leadCopy({sitio:'terrazasdelfraile',formulario:form.querySelector('[name="_subject"]')?.value||'Consulta Terrazas del Fraile',
+      nombre:[formData.get('nombre'),formData.get('apellido')].filter(Boolean).join(' '),email:formData.get('email'),telefono:formData.get('telefono'),
+      proyecto_o_linea:formData.get('interes')||'Terrazas del Fraile',comuna:formData.get('ciudad'),mensaje:formData.get('mensaje'),
+      simulacion:formData.get('simulacion')||formData.get('alternativa')||'',acepta_publicidad:formData.get('consentimiento_promociones'),_honey:formData.get('_honey'),
+      utm_source:formData.get('utm_source'),utm_medium:formData.get('utm_medium'),utm_campaign:formData.get('utm_campaign'),utm_content:formData.get('utm_content')});
     if(form.querySelector('[name="consentimiento_promociones"]')&&!formData.has('consentimiento_promociones')) formData.set('consentimiento_promociones','no');
 
     try{
@@ -336,3 +360,5 @@ document.querySelectorAll('form.contact-form').forEach(form=>{
     v.addEventListener('timeupdate',()=>{if(!v.duration)return;const r=v.currentTime/v.duration;if(r>=.5)px1('v50'+n,'Video50',base({video:n}));if(r>=.95)px1('v95'+n,'VideoCompleto',base({video:n}));});
   });
 })();
+
+(function(){try{var qs=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){var v=qs.get(k);if(v)sessionStorage.setItem('lead_'+k,v)})}catch(e){}})();
