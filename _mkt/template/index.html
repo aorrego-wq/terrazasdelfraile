@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tablero de marketing</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div>
+      <div class="brand" id="brandName">Tablero</div>
+      <div class="sub" id="brandSub"></div>
+    </div>
+    <div class="filters">
+      <div class="seg" id="rangeSeg" role="group" aria-label="Período">
+        <button data-r="7">7 días</button><button data-r="30" class="on">30 días</button><button data-r="90">90 días</button>
+      </div>
+      <select id="campSel" aria-label="Campaña"></select>
+    </div>
+  </div>
+  <nav class="tabs wrap" id="tabs" aria-label="Secciones">
+    <button data-t="resumen" class="on">Resumen</button>
+    <button data-t="campanas">Campañas</button>
+    <button data-t="audiencia">Audiencia</button>
+    <button data-t="remarketing">Remarketing</button>
+    <button data-t="leads">Leads</button>
+    <button data-t="pixeles">Píxeles y eventos</button>
+    <button data-t="sitio">Sitio y landings</button>
+    <button data-t="ga4">GA4</button>
+    <button data-t="errores">Errores y mejoras</button>
+  </nav>
+</header>
+<main class="wrap" id="main"><p class="muted" style="padding:40px 0">Cargando datos…</p></main>
+<footer class="wrap foot" id="foot"></footer>
+</body>
+</html>
