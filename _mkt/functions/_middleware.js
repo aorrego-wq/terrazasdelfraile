@@ -1,4 +1,4 @@
-// Protege todo el tablero con contraseña (variable privada MKT_CLAVE en Cloudflare Pages).
+// Contraseña opcional: si se define la variable privada MKT_CLAVE en Cloudflare Pages, se pide antes de mostrar el tablero.
 // Sin la sesión firmada no se entrega ningún archivo, ni siquiera data.json.
 const DIAS = 30;
 const enc = s => new TextEncoder().encode(s);
@@ -28,7 +28,11 @@ const html = (body, status) => new Response(body, { status, headers: {
 
 export async function onRequest({ request, env, next }) {
   const clave = env.MKT_CLAVE;
-  if (!clave) return html('Tablero no configurado.', 503);
+  if (!clave) {  // sin contraseña configurada: tablero abierto, pero fuera de los buscadores
+    const res = await next(); const out = new Response(res.body, res);
+    out.headers.set('X-Robots-Tag', 'noindex, nofollow'); out.headers.set('Cache-Control', 'no-store');
+    return out;
+  }
   const url = new URL(request.url);
   const firmar = await firmador(clave);
 
