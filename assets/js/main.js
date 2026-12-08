@@ -1,3 +1,11 @@
+// ===== Google Analytics 4 (propiedad www.terrazasdelfraile.cl · G-WSSTXW93RZ) =====
+(()=>{
+  const GA4='G-WSSTXW93RZ';
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+  gtag('js',new Date());gtag('config',GA4);
+  const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+GA4;document.head.appendChild(g);
+})();
 const header=document.querySelector('.site-header');
 const toggle=document.querySelector('.menu-toggle');
 const nav=document.querySelector('.nav-links');
@@ -274,14 +282,18 @@ document.querySelectorAll('form.contact-form').forEach(form=>{
   const path=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';
   const base=extra=>({...PROJ,pagina:path,...(extra||{})});
   const px=(ev,params,std,opts)=>{try{window.fbq&&window.fbq(std?'track':'trackCustom',ev,params||{},opts||{})}catch(e){}};
+  // Cada evento del píxel se copia a GA4 (estándar de Meta -> nombre recomendado de GA4; el resto en snake_case)
+  const GA_STD={Lead:'generate_lead',Contact:'contact',ViewContent:'view_item',FindLocation:'como_llegar',CustomizeProduct:'simulador_usado'};
+  const pxMeta=px;
+  const pxBoth=(ev,params,std,opts)=>{pxMeta(ev,params,std,opts);try{const q=params||{};window.gtag&&gtag('event',GA_STD[ev]||ev.replace(/([a-z])([A-Z])/g,'$1_$2').toLowerCase(),{pagina:q.pagina,cta:q.cta,metodo:q.metodo,asunto:q.asunto,value:std&&ev==='Lead'?q.value:undefined,currency:q.currency})}catch(e){}};
   const done={};
-  const px1=(key,ev,params,std)=>{if(done[key])return;done[key]=1;px(ev,params,std)};
-  window.tdfPixel=px;
+  const px1=(key,ev,params,std)=>{if(done[key])return;done[key]=1;pxBoth(ev,params,std)};
+  window.tdfPixel=pxBoth;
 
   // Páginas
   const pages={'/el-proyecto':'VerProyecto','/masterplan':'VerMasterplan','/simulador-credito-directo':'VerSimulador','/contacto':'VerContacto','/marina-lago-frio':'VerMarina','/centro-de-ski':'VerCentroSki','/bosque-nativo':'VerBosqueNativo','/vida-outdoor':'VerVidaOutdoor','/pesca':'VerPesca','/coyhaique':'VerCoyhaique','/patagonia':'VerPatagonia','/english':'VerIngles','/gracias':'PaginaGracias'};
-  if(path==='/'||['/el-proyecto','/masterplan','/simulador-credito-directo'].includes(path)) px('ViewContent',base(),true);
-  if(pages[path]) px(pages[path],base());
+  if(path==='/'||['/el-proyecto','/masterplan','/simulador-credito-directo'].includes(path)) pxBoth('ViewContent',base(),true);
+  if(pages[path]) pxBoth(pages[path],base());
 
   // Los eventos que ya se envían a dataLayer se replican en el píxel
   const dl=window.dataLayer=window.dataLayer||[];
@@ -291,19 +303,19 @@ document.querySelectorAll('form.contact-form').forEach(form=>{
       if(!it||typeof it!=='object') return;
       const p=base({cta:it.cta,href:it.href});
       if(it.event==='cta_click'){
-        if(it.cta==='whatsapp'||/wa\.me/.test(it.href||'')){px('Contact',{...p,metodo:'whatsapp'},true);px('ClicWhatsApp',p);}
-        else if(it.cta==='masterplan') px('VerMasterplan',p);
-        else if(it.cta==='credito_directo') px('ClicSimulador',p);
-        else if(it.cta==='mapa_ubicacion'){px('FindLocation',p,true);px('ComoLlegar',p);}
-        else px('ClicCTA',p);
+        if(it.cta==='whatsapp'||/wa\.me/.test(it.href||'')){pxBoth('Contact',{...p,metodo:'whatsapp'},true);pxBoth('ClicWhatsApp',p);}
+        else if(it.cta==='masterplan') pxBoth('VerMasterplan',p);
+        else if(it.cta==='credito_directo') pxBoth('ClicSimulador',p);
+        else if(it.cta==='mapa_ubicacion'){pxBoth('FindLocation',p,true);pxBoth('ComoLlegar',p);}
+        else pxBoth('ClicCTA',p);
       }
-      if(it.event==='form_submit') px('FormularioEnviado',base({asunto:it.form_subject}));
+      if(it.event==='form_submit') pxBoth('FormularioEnviado',base({asunto:it.form_subject}));
       if(it.event==='form_submit_success'){
         const eid='lead-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-        px('Lead',base({asunto:it.form_subject}),true,{eventID:eid});
-        px('LeadTerrazas',base({asunto:it.form_subject}));
+        pxBoth('Lead',base({asunto:it.form_subject}),true,{eventID:eid});
+        pxBoth('LeadTerrazas',base({asunto:it.form_subject}));
       }
-      if(it.event==='form_submit_error') px('FormularioError',base());
+      if(it.event==='form_submit_error') pxBoth('FormularioError',base());
     });
     return push(...items);
   };
@@ -312,10 +324,10 @@ document.querySelectorAll('form.contact-form').forEach(form=>{
   document.addEventListener('click',e=>{
     const a=e.target.closest('a'); if(!a) return;
     const h=a.getAttribute('href')||'';
-    if(/^mailto:/.test(h)){px('Contact',base({metodo:'correo'}),true);px('ClicCorreo',base());}
-    else if(/^tel:/.test(h)){px('Contact',base({metodo:'telefono'}),true);px('ClicTelefono',base());}
-    else if(/drive\.google|brochure/i.test(h)) px('DescargaBrochure',base());
-    else if(/instagram\.com|facebook\.com/.test(h)) px('ClicRedSocial',base({red:/instagram/.test(h)?'instagram':'facebook'}));
+    if(/^mailto:/.test(h)){pxBoth('Contact',base({metodo:'correo'}),true);pxBoth('ClicCorreo',base());}
+    else if(/^tel:/.test(h)){pxBoth('Contact',base({metodo:'telefono'}),true);pxBoth('ClicTelefono',base());}
+    else if(/drive\.google|brochure/i.test(h)) pxBoth('DescargaBrochure',base());
+    else if(/instagram\.com|facebook\.com/.test(h)) pxBoth('ClicRedSocial',base({red:/instagram/.test(h)?'instagram':'facebook'}));
   },true);
 
   // Simulador
@@ -323,10 +335,10 @@ document.querySelectorAll('form.contact-form').forEach(form=>{
   if(sim) sim.addEventListener('change',()=>{
     const s=sim.querySelector('input[name="sim-plan"]:checked');
     px1('sim','CustomizeProduct',base(),true);
-    px('SimuladorUsado',base({pie:s&&s.value,cuotas:s&&s.dataset.installments}));
+    pxBoth('SimuladorUsado',base({pie:s&&s.value,cuotas:s&&s.dataset.installments}));
   });
   const simWa=document.querySelector('[data-visit-whatsapp]');
-  if(simWa) simWa.addEventListener('click',()=>px('SimulacionWhatsApp',base()));
+  if(simWa) simWa.addEventListener('click',()=>pxBoth('SimulacionWhatsApp',base()));
 
   // Formulario iniciado (para recuperar abandonos)
   document.querySelectorAll('form.contact-form').forEach(f=>f.addEventListener('focusin',()=>px1('fi','FormularioIniciado',base())));
@@ -347,9 +359,9 @@ document.querySelectorAll('form.contact-form').forEach(form=>{
   },{passive:true});
   let active=0;const t=setInterval(()=>{
     if(document.hidden) return; active+=5;
-    if(active===30) px('Tiempo30s',base());
-    if(active===90){px('Tiempo90s',base());px('VisitanteComprometido',base());}
-    if(active===180){px('Tiempo3min',base());clearInterval(t);}
+    if(active===30) pxBoth('Tiempo30s',base());
+    if(active===90){pxBoth('Tiempo90s',base());pxBoth('VisitanteComprometido',base());}
+    if(active===180){pxBoth('Tiempo3min',base());clearInterval(t);}
   },5000);
 
   // Videos con controles (no los del hero de estaciones)
